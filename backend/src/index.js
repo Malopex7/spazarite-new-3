@@ -4,6 +4,8 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import { GridFSBucket } from 'mongodb';
 
+import { errorHandler, AppError } from './middlewares/error.js';
+
 dotenv.config();
 const app = express();
 app.use(express.json());
@@ -23,6 +25,15 @@ app.get('/api/test', (req, res) => {
   res.json({ message: 'Backend is working' });
 });
 
+// Fallback for unmatched API routes
+app.all(/.*/, (req, res, next) => {
+  next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
+});
+
+// Global error handling middleware
+app.use(errorHandler);
+
 // Start server
 const port = process.env.PORT || 5000;
 app.listen(port, () => console.log(`Server running on port ${port}`));
+
